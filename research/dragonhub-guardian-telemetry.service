@@ -1,0 +1,26 @@
+[Unit]
+Description=DragonHub Guardian Alpha003 — isolated GPU and host telemetry
+After=systemd-journald.service local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/libexec/dragonhub-guardian-alpha003.py sample
+Restart=always
+RestartSec=5s
+StateDirectory=dragonhub-guardian
+StateDirectoryMode=0700
+UMask=0077
+Nice=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=multi-user.target

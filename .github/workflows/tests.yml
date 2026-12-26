@@ -1,0 +1,23 @@
+name: Offline fixture tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python version
+        run: python3 --version
+      - name: CrashWave fixture suite
+        run: cd crashwave && python3 -B -m unittest -v test_crashwave
+      - name: Recorder research fixture suite
+        run: cd research && python3 -B -m unittest discover -v

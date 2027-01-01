@@ -21,3 +21,36 @@ jobs:
         run: cd crashwave && python3 -B -m unittest -v test_crashwave
       - name: Recorder research fixture suite
         run: cd research && python3 -B -m unittest discover -v
+
+  deploy-dev:
+    needs: offline
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    environment:
+      name: dev
+      url: ${{ steps.upload.outputs.artifact-url }}
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Package verified source
+        run: |
+          git archive --format=tar.gz -o guardian-dev.tar.gz HEAD
+          sha256sum guardian-dev.tar.gz > SHA256SUMS
+
+      - name: Upload development candidate
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardian-dev-${{ github.sha }}
+          path: |
+            guardian-dev.tar.gz
+            SHA256SUMS
+          retention-days: 7
+          if-no-files-found: error
